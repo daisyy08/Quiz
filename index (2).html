@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Quiz</title>
+
+<style>
+body {
+  font-family: Tahoma, Arial;
+  margin: 0;
+  height: 100vh;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: linear-gradient(#0f0c29,#302b63,#24243e);
+  color: white;
+}
+
+/* GLASS CARD */
+.screen {
+  display: none;
+  text-align: center;
+  width: 90%;
+  max-width: 600px;
+
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.active {
+  display: block;
+}
+
+/* BUTTON */
+button {
+  padding: 12px 25px;
+  font-size: 18px;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.start-btn {
+  background: #4a2957;
+  color: white;
+}
+
+.start-btn:hover {
+  transform: scale(1.1);
+}
+
+/* OPTIONS */
+.option {
+  background: rgba(255,255,255,0.9);
+  color: black;
+  margin: 10px auto;
+  padding: 12px;
+  border-radius: 12px;
+  width: 80%;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.option:hover {
+  background: #ddd;
+}
+
+.correct {
+  background: #4CAF50 !important;
+  color: white;
+}
+
+.wrong {
+  background: #e74c3c !important;
+  color: white;
+}
+
+/* RESULT */
+#score {
+  font-size: 32px;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+<div id="startScreen" class="screen active">
+  <h1>Quiz 💻</h1>
+  <button class="start-btn" onclick="startQuiz()">START</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quizScreen" class="screen">
+  <h2 id="question"></h2>
+  <div id="answers"></div>
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen" class="screen">
+  <h1>Finish</h1>
+  <div id="score"></div>
+</div>
+
+<script>
+const quiz = [
+  { q: "أي لغة تُستخدم لإعداد الهيكل العام والمحتوى للصفحة؟", options: ["HTML","CSS","JS"], correct: 0 },
+  { q: "ما هي اللغة المسؤولة عن إضافة الأنماط والألوان وتنسيق مظهر الصفحة؟", options: ["CSS","HTML","Java"], correct: 0 },
+  { q: "أي خاصية في CSS تُستخدم لتغيير لون النص؟", options: ["background-color","font-style","color"], correct: 2 },
+  { q: "ما هو الوسم الذي يستخدم لجعل الخط عريضا؟", options: ["&lt;i&gt;","&lt;b&gt;","&lt;u&gt;"], correct: 1 },
+  { q: "أي من الوسوم التالية يستخدم لإضافة سطر تحت النص؟", options: ["&lt;u&gt;","&lt;b&gt;","&lt;p&gt;"], correct: 0 },
+  { q: "لتغيير نوع الخط في CSS نستخدم خاصية:", options: ["font-size","font-family","font-weight"], correct: 1 },
+  { q: "أي من القيم التالية تعتبر مثالاً على نظام الألوان السداسي (Hex Codes)؟", options: ["blue","rgb(255, 0, 0)","#0000ff"], correct: 2 },
+  { q: "ما وظيفة لغة (JavaScript) في صفحات الويب؟", options: ["تلوين النصوص","إضافة محتوى تفاعلي وتحسين الوظائف","عناوين"], correct: 1 },
+  { q: "إذا أردت تحديد عنصر واحد فقط وبدقة باستخدام CSS، نستخدم محدد المعرّف:", options: ["ID","Class","Tag"], correct: 0 },
+  { q: "من مزايا استخدام ملفات CSS الخارجية؟", options: ["تجعل الموقع أبطأ","سهولة التعديل على الموقع بالكامل من ملف واحد","تكبير الحجم"], correct: 1 }
+];
+
+let current = 0;
+let score = 0;
+
+function startQuiz() {
+  document.getElementById("startScreen").classList.remove("active");
+  document.getElementById("quizScreen").classList.add("active");
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = quiz[current];
+  document.getElementById("question").innerText = q.q;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("div");
+    btn.innerHTML = opt;
+    btn.classList.add("option");
+    btn.onclick = () => selectAnswer(btn, i);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(element, i) {
+  const options = document.querySelectorAll(".option");
+  options.forEach(opt => opt.style.pointerEvents = "none");
+
+  if (i === quiz[current].correct) {
+    element.classList.add("correct");
+    score++;
+  } else {
+    element.classList.add("wrong");
+    options[quiz[current].correct].classList.add("correct");
+  }
+
+  setTimeout(() => {
+    current++;
+    if (current < quiz.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }, 1000);
+}
+
+function showResult() {
+  document.getElementById("quizScreen").classList.remove("active");
+  document.getElementById("resultScreen").classList.add("active");
+
+  document.getElementById("score").innerText =
+    "Your Score: " + score + " / 10 🎯";
+}
+</script>
+
+</body>
+</html>
